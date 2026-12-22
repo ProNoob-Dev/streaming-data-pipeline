@@ -1,0 +1,7 @@
+# Optional local stack. The demo itself needs none of this:
+# the producer simulates a Kafka "payments" topic in plain Python.
+# Use this only if you want to swap in a real broker later.
+services:
+  app:
+    build: .
+    ports: ["8000:8000"]

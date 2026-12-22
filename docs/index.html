@@ -1,0 +1,122 @@
+<!doctype html><html lang="en" data-type="software"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Payment Fraud Check — streaming pipeline</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="description" content="Payments stream in and each one is checked in the moment: big amount, velocity, city jump and new device rules decide allow, review or block.">
+<meta name="page-type" content="software"><meta name="site-kind" content="software">
+<meta property="og:type" content="website"><meta property="og:title" content="Live Payment Fraud Check">
+<meta property="og:description" content="647 payments in, 605 allowed, 8 sent to review, 2 blocked. Streaming fraud rules in plain Python, no paid key.">
+<meta property="og:url" content="https://pronoob-dev.github.io/streaming-data-pipeline/">
+<meta property="og:image" content="https://pronoob-dev.github.io/streaming-data-pipeline/preview.svg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Live Payment Fraud Check">
+<meta name="twitter:description" content="Every payment checked as it arrives: allow, review or block, with a plain reason.">
+<meta name="twitter:image" content="https://pronoob-dev.github.io/streaming-data-pipeline/preview.svg">
+<style>
+:root{--bg:#0b100e;--panel:#131c18;--panel2:#0f1713;--ink:#e9f2ed;--muted:#9db8aa;--teal:#2dd4bf;--amber:#f59e0b;--red:#f87171;--line:#22362c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1120px;margin:auto;padding:0 20px}header{padding:44px 0 8px}
+.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:12px;font-weight:700;color:var(--teal)}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.05;margin:8px 0}.lede{color:var(--muted);max-width:780px;font-size:18px}
+section{padding:24px 0}h2{font-size:24px;margin:0 0 6px}.sub{color:var(--muted);max-width:800px;margin:0 0 16px}
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.stage{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;position:relative;overflow:hidden;transition:border-color .3s,transform .3s}
+.stage b{display:block;font-size:15px}.stage span{color:var(--muted);font-size:13px}.stage.on{border-color:var(--teal);transform:translateY(-3px)}
+.stage::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:40%;background:var(--teal);animation:slide 2.4s linear infinite}
+@keyframes slide{from{transform:translateX(-110%)}to{transform:translateX(280%)}}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kpi{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px}
+.kpi b{font-size:28px;display:block}.kpi span{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start}.grid>*{min-width:0}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:18px}
+.feed{font-family:ui-monospace,Consolas,monospace;font-size:13px;height:252px;overflow:hidden}
+.feed div{padding:5px 0;border-bottom:1px dashed var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:in .35s}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+.allow{color:var(--teal)}.review{color:var(--amber)}.block{color:var(--red)}
+button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:0 8px 8px 0;cursor:pointer;font:inherit}
+button:hover{border-color:var(--teal);transform:translateY(-1px)}button:active{transform:translateY(1px)}
+#verdict{font-size:18px;margin-top:10px;min-height:56px}.bar{height:12px;background:#1b2922;border-radius:3px;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--teal)}.bar .r{background:var(--amber)}.bar .b{background:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+code,pre{font-family:ui-monospace,Consolas,monospace}pre{background:#08100c;padding:14px;border-radius:6px;overflow:auto}
+footer{color:var(--muted);padding:30px 0 44px;font-size:14px}a{color:var(--teal)}
+@media(max-width:820px){.flow{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="wrap">
+<header><div class="eyebrow">Streaming data pipeline</div><h1>Live Payment Fraud Check</h1>
+<p class="lede">What is this? Kya chal raha hai? Payments arrive one by one, like a Kafka stream. Each payment is checked in that same moment. Normal payment goes through. Shak wala payment ruk jata hai, with a plain reason.</p></header>
+
+<section><h2>How one payment travels</h2><p class="sub">647 payments came in. 18 duplicates, 12 very late and 2 broken rows were dropped before scoring. 615 payments got a decision.</p>
+<div class="flow" id="flow">
+<div class="stage"><b>Payments topic</b><span>647 events in</span></div>
+<div class="stage"><b>Validate</b><span>2 broken rows out</span></div>
+<div class="stage"><b>Dedup</b><span>18 repeats out</span></div>
+<div class="stage"><b>Watermark</b><span>12 late out</span></div>
+<div class="stage"><b>Risk score</b><span>amount, speed, city, device</span></div>
+<div class="stage"><b>Decision</b><span>allow, review, block</span></div></div></section>
+
+<section><div class="kpis">
+<div class="kpi"><b class="allow">605</b><span>allowed through</span></div>
+<div class="kpi"><b class="review">8</b><span>sent to review</span></div>
+<div class="kpi"><b class="block">2</b><span>blocked on the spot</span></div>
+<div class="kpi"><b>₹1,49,000</b><span>blocked amount saved</span></div></div></section>
+
+<section><h2>Try it yourself</h2><p class="sub">Send a payment through the stages. Watch where the score lands: under 40 allow, 40 to 69 review, 70 plus block.</p>
+<div class="card">
+<button data-case="normal">Normal ₹499 payment</button>
+<button data-case="big">Big ₹85,000, new device, new city</button>
+<button data-case="velocity">8 payments in 4 minutes</button>
+<button data-case="travel">Pune, then Delhi in 5 minutes</button>
+<div id="verdict">Pick a payment above.</div></div></section>
+
+<section><div class="grid">
+<div class="card"><h2>Live feed</h2><p class="sub">Payments as they were checked.</p><div class="feed" id="feed"></div></div>
+<div class="card"><h2>Why payments got flagged</h2><p class="sub">Every point has a reason a human can read.</p><div id="reasons"></div>
+<h2 style="margin-top:18px">The rules</h2><table>
+<tr><td>Amount ₹50,000+</td><td>+40</td></tr><tr><td>Amount ₹20,000+</td><td>+20</td></tr>
+<tr><td>5+ payments in 10 min</td><td>+40</td></tr><tr><td>City jump within 1 hour</td><td>+30</td></tr>
+<tr><td>New device</td><td>+20</td></tr></table></div></div></section>
+
+<section><h2>Flagged payments</h2><p class="sub">The top flagged payments from the run, stored in Parquet and queried with DuckDB.</p>
+<div class="card" style="overflow:auto"><table id="flagged"><tr><th>Payment</th><th>Amount</th><th>City</th><th>Score</th><th>Decision</th><th>Reason</th></tr></table></div></section>
+
+<section><div class="grid">
+<div class="card"><h2>Run it yourself</h2><pre>git clone https://github.com/ProNoob-Dev/streaming-data-pipeline
+cd streaming-data-pipeline
+pip install -r requirements.txt
+python -m app.pipeline
+uvicorn app.api:app   # POST /check scores one payment
+pytest -q</pre></div>
+<div class="card"><h2>Why this stack</h2><table>
+<tr><td>Kafka-style topic</td><td>payments arrive as events, one by one</td></tr>
+<tr><td>Plain Python rules</td><td>same dedup and watermark ideas as Spark, readable by anyone</td></tr>
+<tr><td>Parquet + DuckDB</td><td>decisions stored cheap, queried fast</td></tr>
+<tr><td>GitHub Actions + Pages</td><td>pipeline reruns daily, demo is free, no paid key</td></tr></table></div>
+</div></section>
+<footer>Built by Jaikishan Bagul. Demo data is simulated, no real payments. <a href="https://github.com/ProNoob-Dev/streaming-data-pipeline">Source on GitHub</a></footer>
+</div>
+<script>
+const cases={normal:{label:"₹499 groceries, home city, known device",score:0,reasons:[],decision:"allow"},
+big:{label:"₹85,000 travel, new device, city jump",score:90,reasons:["very big amount +40","city jump +30","new device +20"],decision:"block"},
+velocity:{label:"8th payment of ₹4,999 inside 4 minutes",score:40,reasons:["8 payments in 10 minutes +40"],decision:"review"},
+travel:{label:"₹45,000 in Delhi, 5 minutes after Pune",score:50,reasons:["big amount +20","city jump Pune to Delhi in 5 min +30"],decision:"review"}};
+const stages=[...document.querySelectorAll(".stage")],verdict=document.getElementById("verdict");
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.querySelectorAll("button[data-case]").forEach(btn=>btn.onclick=()=>{
+ const c=cases[btn.dataset.case];stages.forEach(s=>s.classList.remove("on"));
+ verdict.textContent=c.label+" is travelling...";
+ stages.forEach((s,i)=>setTimeout(()=>s.classList.add("on"),reduced?0:i*260));
+ setTimeout(()=>{verdict.innerHTML=`<b class="${c.decision}">${c.decision.toUpperCase()}</b> · risk score ${c.score}`+(c.reasons.length?`<br><span style="color:var(--muted)">${c.reasons.join(" · ")}</span>`:`<br><span style="color:var(--muted)">nothing suspicious, payment goes through</span>`)},reduced?0:stages.length*260+150);
+});
+fetch("demo.json").then(r=>r.json()).then(d=>{
+ const feed=document.getElementById("feed");
+ const rows=[...d.sample_events,...d.flagged.slice(0,4)];let i=0;
+ const add=()=>{const e=rows[i++%rows.length];const div=document.createElement("div");
+  div.innerHTML=`${e.payment_id} · ${e.user_id} · ₹${e.amount_inr.toLocaleString("en-IN")} · ${e.city} · score ${e.risk_score} · <span class="${e.decision}">${e.decision.toUpperCase()}</span>`;
+  feed.prepend(div);while(feed.children.length>9)feed.lastChild.remove();};
+ add();if(!reduced)setInterval(add,1400);
+ const max=Math.max(...d.top_reasons.map(x=>x.count));
+ document.getElementById("reasons").innerHTML=d.top_reasons.map(x=>
+  `<div>${x.reason} · ${x.count}</div><div class="bar"><i style="width:${x.count/max*100}%"></i></div>`).join("");
+ document.getElementById("flagged").innerHTML+=d.flagged.slice(0,6).map(e=>
+  `<tr><td>${e.payment_id}</td><td>₹${e.amount_inr.toLocaleString("en-IN")}</td><td>${e.city}</td><td>${e.risk_score}</td><td class="${e.decision}">${e.decision}</td><td>${e.reasons.join(", ")}</td></tr>`).join("");
+}).catch(()=>{});
+</script></body></html>

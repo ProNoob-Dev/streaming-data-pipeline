@@ -1,0 +1,276 @@
+{
+  "stats": {
+    "received": 647,
+    "scored": 615,
+    "allow": 605,
+    "review": 8,
+    "block": 2,
+    "duplicates_dropped": 18,
+    "late_dropped": 12,
+    "dead_letter": 2
+  },
+  "amount_checked_inr": 1278741,
+  "amount_blocked_inr": 149000,
+  "by_decision": [
+    {
+      "decision": "allow",
+      "payments": 605,
+      "amount_inr": 980745
+    },
+    {
+      "decision": "review",
+      "payments": 8,
+      "amount_inr": 148996
+    },
+    {
+      "decision": "block",
+      "payments": 2,
+      "amount_inr": 149000
+    }
+  ],
+  "by_city": [
+    {
+      "city": "Pune",
+      "payments": 181,
+      "flagged": 6
+    },
+    {
+      "city": "Hyderabad",
+      "payments": 130,
+      "flagged": 1
+    },
+    {
+      "city": "Bengaluru",
+      "payments": 120,
+      "flagged": 2
+    },
+    {
+      "city": "Mumbai",
+      "payments": 107,
+      "flagged": 1
+    },
+    {
+      "city": "Delhi",
+      "payments": 77,
+      "flagged": 0
+    }
+  ],
+  "top_reasons": [
+    {
+      "reason": "new device",
+      "count": 5
+    },
+    {
+      "reason": "many payments in 10 minutes",
+      "count": 4
+    },
+    {
+      "reason": "big amount",
+      "count": 4
+    },
+    {
+      "reason": "city jump",
+      "count": 3
+    },
+    {
+      "reason": "very big amount",
+      "count": 2
+    }
+  ],
+  "flagged": [
+    {
+      "payment_id": "PAY-1608",
+      "user_id": "user-12",
+      "amount_inr": 85000,
+      "merchant": "Travel",
+      "city": "Mumbai",
+      "risk_score": 90,
+      "reasons": [
+        "very big amount",
+        "city jump Pune to Mumbai in 38 min",
+        "new device"
+      ],
+      "decision": "block"
+    },
+    {
+      "payment_id": "PAY-1609",
+      "user_id": "user-12",
+      "amount_inr": 64000,
+      "merchant": "Electronics",
+      "city": "Bengaluru",
+      "risk_score": 90,
+      "reasons": [
+        "very big amount",
+        "city jump Mumbai to Bengaluru in 2 min",
+        "new device"
+      ],
+      "decision": "block"
+    },
+    {
+      "payment_id": "PAY-1611",
+      "user_id": "user-20",
+      "amount_inr": 45000,
+      "merchant": "Travel",
+      "city": "Pune",
+      "risk_score": 50,
+      "reasons": [
+        "big amount",
+        "city jump Hyderabad to Pune in 5 min"
+      ],
+      "decision": "review"
+    },
+    {
+      "payment_id": "PAY-1604",
+      "user_id": "user-07",
+      "amount_inr": 4999,
+      "merchant": "Electronics",
+      "city": "Pune",
+      "risk_score": 40,
+      "reasons": [
+        "5 payments in 10 minutes"
+      ],
+      "decision": "review"
+    },
+    {
+      "payment_id": "PAY-1605",
+      "user_id": "user-07",
+      "amount_inr": 4999,
+      "merchant": "Electronics",
+      "city": "Pune",
+      "risk_score": 40,
+      "reasons": [
+        "6 payments in 10 minutes"
+      ],
+      "decision": "review"
+    },
+    {
+      "payment_id": "PAY-1606",
+      "user_id": "user-07",
+      "amount_inr": 4999,
+      "merchant": "Electronics",
+      "city": "Pune",
+      "risk_score": 40,
+      "reasons": [
+        "7 payments in 10 minutes"
+      ],
+      "decision": "review"
+    },
+    {
+      "payment_id": "PAY-1607",
+      "user_id": "user-07",
+      "amount_inr": 4999,
+      "merchant": "Electronics",
+      "city": "Pune",
+      "risk_score": 40,
+      "reasons": [
+        "8 payments in 10 minutes"
+      ],
+      "decision": "review"
+    },
+    {
+      "payment_id": "PAY-1612",
+      "user_id": "user-31",
+      "amount_inr": 28000,
+      "merchant": "Electronics",
+      "city": "Bengaluru",
+      "risk_score": 40,
+      "reasons": [
+        "big amount",
+        "new device"
+      ],
+      "decision": "review"
+    },
+    {
+      "payment_id": "PAY-1613",
+      "user_id": "user-44",
+      "amount_inr": 28000,
+      "merchant": "Electronics",
+      "city": "Pune",
+      "risk_score": 40,
+      "reasons": [
+        "big amount",
+        "new device"
+      ],
+      "decision": "review"
+    },
+    {
+      "payment_id": "PAY-1614",
+      "user_id": "user-52",
+      "amount_inr": 28000,
+      "merchant": "Electronics",
+      "city": "Hyderabad",
+      "risk_score": 40,
+      "reasons": [
+        "big amount",
+        "new device"
+      ],
+      "decision": "review"
+    }
+  ],
+  "sample_events": [
+    {
+      "payment_id": "PAY-1000",
+      "user_id": "user-55",
+      "amount_inr": 349,
+      "city": "Mumbai",
+      "risk_score": 0,
+      "decision": "allow"
+    },
+    {
+      "payment_id": "PAY-1001",
+      "user_id": "user-25",
+      "amount_inr": 499,
+      "city": "Delhi",
+      "risk_score": 0,
+      "decision": "allow"
+    },
+    {
+      "payment_id": "PAY-1002",
+      "user_id": "user-41",
+      "amount_inr": 4999,
+      "city": "Bengaluru",
+      "risk_score": 0,
+      "decision": "allow"
+    },
+    {
+      "payment_id": "PAY-1003",
+      "user_id": "user-11",
+      "amount_inr": 499,
+      "city": "Delhi",
+      "risk_score": 0,
+      "decision": "allow"
+    },
+    {
+      "payment_id": "PAY-1004",
+      "user_id": "user-14",
+      "amount_inr": 2499,
+      "city": "Pune",
+      "risk_score": 0,
+      "decision": "allow"
+    },
+    {
+      "payment_id": "PAY-1005",
+      "user_id": "user-45",
+      "amount_inr": 2499,
+      "city": "Delhi",
+      "risk_score": 0,
+      "decision": "allow"
+    },
+    {
+      "payment_id": "PAY-1006",
+      "user_id": "user-05",
+      "amount_inr": 1499,
+      "city": "Mumbai",
+      "risk_score": 0,
+      "decision": "allow"
+    },
+    {
+      "payment_id": "PAY-1007",
+      "user_id": "user-11",
+      "amount_inr": 1499,
+      "city": "Delhi",
+      "risk_score": 0,
+      "decision": "allow"
+    }
+  ]
+}
